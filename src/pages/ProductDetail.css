@@ -1,0 +1,169 @@
+.pdp {
+  padding: 20px 16px 48px;
+}
+
+.crumbs {
+  font-size: 0.85rem;
+  margin-bottom: 18px;
+}
+.crumbs a:hover {
+  color: var(--orange-dark);
+}
+.crumbs span {
+  margin: 0 2px;
+}
+
+.pdp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+
+.pdp-media {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #f1efed;
+  aspect-ratio: 1 / 1;
+  position: sticky;
+  top: calc(var(--header-h) + 16px);
+}
+.pdp-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pdp-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+}
+
+.pdp-brand {
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--orange-dark);
+}
+.pdp-info h1 {
+  font-size: 2rem;
+  font-weight: 900;
+  margin: 6px 0 12px;
+  line-height: 1.1;
+}
+.pdp-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pdp-vendor {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.pdp-price {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 900;
+  margin: 18px 0 14px;
+}
+.pdp-desc {
+  color: #444;
+  line-height: 1.65;
+  font-size: 0.97rem;
+  margin: 0 0 8px;
+}
+
+.pdp-sizes {
+  margin: 22px 0 18px;
+}
+.pdp-sizes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.pdp-sizes-head h4 {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.size-error {
+  color: #d33;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.pdp-size-wrap {
+  grid-template-columns: repeat(6, 1fr);
+  max-width: 360px;
+}
+
+.pdp-area {
+  display: block;
+  margin: 4px 0 22px;
+}
+.pdp-area span {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.pdp-area input {
+  width: 100%;
+  max-width: 420px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 0.95rem;
+  outline: none;
+}
+.pdp-area input:focus {
+  border-color: var(--black);
+}
+
+.pdp-cta {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.pdp-cta .btn-whatsapp {
+  flex: 1;
+  font-size: 1.02rem;
+  padding: 15px 22px;
+}
+.pdp-wish {
+  flex-shrink: 0;
+  padding: 15px 20px;
+}
+.pdp-wish.on {
+  border-color: var(--orange);
+  background: var(--orange-soft);
+}
+
+.pdp-perks {
+  list-style: none;
+  padding: 18px 0 0;
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.pdp-perks li {
+  padding: 7px 0;
+  font-size: 0.9rem;
+  color: #444;
+}
+
+@media (max-width: 760px) {
+  .pdp-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .pdp-media {
+    position: static;
+  }
+  .pdp-info h1 {
+    font-size: 1.6rem;
+  }
+}
