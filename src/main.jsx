@@ -4,9 +4,9 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import './index.css'
 
-// Phase 1 demo: no backend, no accounts. Pure browse + order via WhatsApp.
-// (AuthProvider / WishlistProvider live in src/context and can be re-enabled
-//  by wrapping <App /> again once Supabase is connected.)
+// Phase 1 demo: no accounts yet. Pure browse + order via WhatsApp, backed by
+// Neon (see db/, api/). AuthProvider / WishlistProvider were Supabase-based
+// and are parked in legacy/ until a Neon-compatible auth mechanism is chosen.
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>

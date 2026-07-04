@@ -1,11 +1,29 @@
-import { supabase, isSupabaseConfigured } from './supabase'
 import { sampleProducts } from '../data/sampleProducts'
 
-// Single product-select shape, reused so Supabase rows and sample rows match.
-const SELECT = `
-  id, name, brand, category, price, description, image_url, sizes, featured,
-  vendor:vendors ( id, name, whatsapp_number, active )
-`
+// Talks to the Neon-backed api/ routes (api/products.js, api/products/[id].js,
+// api/orders.js). Falls back to bundled sample data on any failure — network
+// error, DATABASE_URL not configured server-side, etc. — so the app stays
+// browsable with zero setup, same as the old Supabase-degrades-gracefully
+// behavior.
+async function apiFetch(path, options) {
+  const res = await fetch(`/api${path}`, options)
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}))
+    throw new Error(body.error || `Request to ${path} failed: ${res.status}`)
+  }
+  return res.json()
+}
+
+function toQueryString(filters = {}) {
+  const params = new URLSearchParams()
+  if (filters.brands?.length) params.set('brand', filters.brands.join(','))
+  if (filters.category) params.set('category', filters.category)
+  if (filters.maxPrice != null) params.set('maxPrice', filters.maxPrice)
+  if (filters.sizes?.length) params.set('sizes', filters.sizes.join(','))
+  if (filters.search) params.set('search', filters.search)
+  if (filters.sort) params.set('sort', filters.sort)
+  return params.toString()
+}
 
 // --- Client-side filtering for the sample fallback ------------------------
 function applyFilters(list, { brands, category, sizes, maxPrice, search } = {}) {
@@ -34,90 +52,67 @@ function sortList(list, sort) {
   }
 }
 
+function sampleFallback(filters) {
+  return sortList(applyFilters(sampleProducts, filters), filters.sort)
+}
+
+function warnFallback(context, err) {
+  // eslint-disable-next-line no-console
+  console.warn(`[Kantgh] ${context}, using sample data:`, err.message)
+}
+
 // --- Public API -----------------------------------------------------------
 
 export async function fetchProducts(filters = {}) {
-  if (!isSupabaseConfigured) {
-    let list = applyFilters(sampleProducts, filters)
-    return sortList(list, filters.sort)
+  try {
+    return await apiFetch(`/products?${toQueryString(filters)}`)
+  } catch (err) {
+    warnFallback('/api/products unavailable', err)
+    return sampleFallback(filters)
   }
-
-  let query = supabase.from('products').select(SELECT).eq('active', true)
-
-  if (filters.brands?.length) query = query.in('brand', filters.brands)
-  if (filters.category) query = query.eq('category', filters.category)
-  if (filters.maxPrice != null) query = query.lte('price', filters.maxPrice)
-  if (filters.sizes?.length) query = query.overlaps('sizes', filters.sizes)
-  if (filters.search) {
-    query = query.or(`name.ilike.%${filters.search}%,brand.ilike.%${filters.search}%`)
-  }
-
-  if (filters.sort === 'price-asc') query = query.order('price', { ascending: true })
-  else if (filters.sort === 'price-desc') query = query.order('price', { ascending: false })
-  else query = query.order('featured', { ascending: false }).order('created_at', { ascending: false })
-
-  const { data, error } = await query
-  if (error) throw error
-  return data ?? []
 }
 
 export async function fetchFeaturedProducts(limit = 4) {
-  if (!isSupabaseConfigured) {
+  try {
+    return await apiFetch(`/products?featured=true&limit=${limit}`)
+  } catch (err) {
+    warnFallback('/api/products unavailable', err)
     return sampleProducts.filter((p) => p.featured).slice(0, limit)
   }
-  const { data, error } = await supabase
-    .from('products')
-    .select(SELECT)
-    .eq('active', true)
-    .eq('featured', true)
-    .limit(limit)
-  if (error) throw error
-  return data ?? []
 }
 
 export async function fetchProductById(id) {
-  if (!isSupabaseConfigured) {
+  try {
+    return await apiFetch(`/products/${id}`)
+  } catch (err) {
+    warnFallback('/api/products/:id unavailable', err)
     return sampleProducts.find((p) => p.id === id) ?? null
   }
-  const { data, error } = await supabase
-    .from('products')
-    .select(SELECT)
-    .eq('id', id)
-    .maybeSingle()
-  if (error) throw error
-  return data
 }
 
 export async function fetchProductsByIds(ids = []) {
   if (!ids.length) return []
-  if (!isSupabaseConfigured) {
+  try {
+    const results = await Promise.all(ids.map((id) => apiFetch(`/products/${id}`)))
+    return results
+  } catch (err) {
+    warnFallback('/api/products/:id unavailable', err)
     return sampleProducts.filter((p) => ids.includes(p.id))
   }
-  const { data, error } = await supabase.from('products').select(SELECT).in('id', ids)
-  if (error) throw error
-  return data ?? []
 }
 
 // Records an order row (best-effort) before the WhatsApp handoff.
 // Never blocks the buyer: failures are swallowed so the chat still opens.
-export async function createOrder({ productId, buyerId, size, buyerName, buyerPhone, note }) {
-  if (!isSupabaseConfigured) return null
-  const { data, error } = await supabase
-    .from('orders')
-    .insert({
-      product_id: productId,
-      buyer_id: buyerId ?? null,
-      size,
-      buyer_name: buyerName ?? null,
-      buyer_phone: buyerPhone ?? null,
-      note: note ?? null,
+export async function createOrder({ productId, buyerId, size, buyerName, buyerPhone, note, paymentMethod }) {
+  try {
+    return await apiFetch('/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ productId, buyerId, size, buyerName, buyerPhone, note, paymentMethod }),
     })
-    .select('id')
-    .maybeSingle()
-  if (error) {
+  } catch (err) {
     // eslint-disable-next-line no-console
-    console.warn('[Kantgh] Could not record order:', error.message)
+    console.warn('[Kantgh] Could not record order:', err.message)
     return null
   }
-  return data
 }
