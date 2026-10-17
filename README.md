@@ -2,6 +2,8 @@
 
 **Accra's online shoe marketplace.** Think Temu, but starting with shoes only.
 
+**Live demo:** not deployed yet. The app is set up for Vercel (`vercel.json` + `api/` functions) and runs on bundled sample data without a database, so it can be deployed with no environment variables.
+
 Vendors pay a monthly subscription to list shoes; buyers browse and order for free.
 Orders hand off to the vendor over **WhatsApp**, and delivery is dispatched via **Yango**.
 Zero inventory — the vendor sources the shoe once an order comes in.
